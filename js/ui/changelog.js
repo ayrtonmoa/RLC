@@ -4,6 +4,10 @@
 const UI_Changelog = {
   updates: [
     {
+      date: '06 Dez 2026', time: '10:50', tag: 'improved', label: 'MELHORIA',
+      html: `<strong>Catálogo de miners atualizado:</strong> 9.535 → 9.541 (6 novas, nenhuma removida).  Uma família de merge completa, com os 6 tiers do Common ao Unreal: <strong>Mire Spark</strong>.`
+    },
+    {
       date: '04 Dez 2026', time: '14:43', tag: 'improved', label: 'MELHORIA',
       html: `<strong>Catálogo de miners atualizado:</strong> 9.523 → 9.535 (12 novas, nenhuma removida).  Duas famílias de merge completas, com os 6 tiers do Common ao Unreal: <strong>Cold Start</strong> e <strong>Stone Cold</strong>.`
     },
