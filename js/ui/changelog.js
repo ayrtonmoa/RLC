@@ -4,6 +4,10 @@
 const UI_Changelog = {
   updates: [
     {
+      date: '08 Dez 2026', time: '14:05', tag: 'improved', label: 'MELHORIA',
+      html: `<strong>Catálogo de miners atualizado:</strong> 9.547 → 9.655 (108 novas, nenhuma removida).  Dezoito famílias de merge completas, com os 6 tiers do Common ao Unreal.  As mais fortes no tier Unreal são <strong>Five-Star Chime</strong>, <strong>Spiced Cheer</strong>, <strong>Après-Ski</strong>, <strong>Swan Royale</strong>, <strong>Midnight Spritz</strong> e <strong>Luxe Symphony</strong>, e mais 12 famílias.`
+    },
+    {
       date: '06 Dez 2026', time: '14:08', tag: 'improved', label: 'MELHORIA',
       html: `<strong>Catálogo de miners atualizado:</strong> 9.541 → 9.547 (6 novas, nenhuma removida).  Uma família de merge completa, com os 6 tiers do Common ao Unreal: <strong>Sled or Alive</strong>.`
     },
