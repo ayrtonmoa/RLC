@@ -4,6 +4,10 @@
 const UI_Changelog = {
   updates: [
     {
+      date: '09 Dez 2026', time: '13:18', tag: 'fix', label: 'CORREÇÃO',
+      html: `<strong>Farm: recompensas por bloco das 22 ligas atualizadas.</strong>  O RollerCoin revisou as recompensas de todas as ligas, e a calculadora ainda usava os valores de setembro.  As maiores mudanças: <strong>Emerald I +138%</strong>, <strong>Legend +230%</strong>, <strong>Gold II +111%</strong>, <strong>Titan III +89%</strong>, e quedas em <strong>Emerald II −49%</strong>, <strong>Emerald III −73%</strong>, <strong>Platinum II −72%</strong> e <strong>Bronze I e II</strong> (−50% e −63%).  Na maioria das ligas, todas as moedas mudaram na mesma proporção.`
+    },
+    {
       date: '08 Dez 2026', time: '14:05', tag: 'improved', label: 'MELHORIA',
       html: `<strong>Catálogo de miners atualizado:</strong> 9.547 → 9.655 (108 novas, nenhuma removida).  Dezoito famílias de merge completas, com os 6 tiers do Common ao Unreal.  As mais fortes no tier Unreal são <strong>Five-Star Chime</strong>, <strong>Spiced Cheer</strong>, <strong>Après-Ski</strong>, <strong>Swan Royale</strong>, <strong>Midnight Spritz</strong> e <strong>Luxe Symphony</strong>, e mais 12 famílias.`
     },
