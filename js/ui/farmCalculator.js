@@ -58,118 +58,118 @@ const UI_FarmCalculator = {
   // Block rewards por liga (fonte estática oficial).
   // Não há API pública de ligas e a captura via rede exige login,
   // portanto estes valores são mantidos manualmente.
-  // Última sincronização manual: 2026-09-21 (Emerald I, II e III dobraram, ~+100% em quase todas as moedas; Emerald I manteve o RST; as outras 19 ligas seguem iguais).
-  // Anterior: 2026-08-26 (Gold I a Diamond III: BTC/LTC/DOGE subiram ~1%, POL/ETH/SOL caíram ~3,5%)
+  // Última sincronização manual: 2026-12-09 (revisão geral das 22 ligas, valores agora redondos: Emerald I +138%, Emerald II -49%, Emerald III -73%, Legend +230%, Platinum II -72%, Bronze I e II -50% a -63%).
+  // Anterior: 2026-09-21 (Emerald I, II e III dobraram, ~+100% em quase todas as moedas; Emerald I manteve o RST; as outras 19 ligas seguem iguais).
   leagueData: {
     '6a846d84d4be9e1aa9a15591': {
       name: 'Bronze I',
       powerGoal: '0 GH/s',
-      rewards: { RLT: 3.0127, RST: 160.6768, BTC: 0.00000772, LTC: 0.004825 }
+      rewards: { RLT: 1.5, RST: 80, BTC: 0.000004, LTC: 0.0024 }
     },
     '6a846d84d4be9e1aa9a15592': {
       name: 'Bronze II',
       powerGoal: '25 PH/s',
-      rewards: { RLT: 0.5144, RST: 77.1601, BTC: 0.0000039, LTC: 0.002922, BNB: 0.000292 }
+      rewards: { RLT: 0.19, RST: 29, BTC: 0.0000014, LTC: 0.00108, BNB: 0.000108 }
     },
     '6a846d84d4be9e1aa9a15593': {
       name: 'Bronze III',
       powerGoal: '50 PH/s',
-      rewards: { RLT: 1.0196, RST: 81.5663, BTC: 0.00000441, LTC: 0.002878, BNB: 0.000504, POL: 3.8369 }
+      rewards: { RLT: 0.78, RST: 63, BTC: 0.0000034, LTC: 0.00221, BNB: 0.000387, POL: 2.95 }
     },
     '6a846d84d4be9e1aa9a15594': {
       name: 'Silver I',
       powerGoal: '100 PH/s',
-      rewards: { RLT: 0.819, RST: 51.1862, BTC: 0.00000386, LTC: 0.00193, BNB: 0.000135, POL: 1.3507, XRP: 0.2412, USDT: 0.1024 }
+      rewards: { RLT: 0.71, RST: 44, BTC: 0.0000045, LTC: 0.00166, BNB: 0.000116, POL: 1.16, XRP: 0.208, USDT: 0.057 }
     },
     '6a846d84d4be9e1aa9a15595': {
       name: 'Silver II',
       powerGoal: '150 PH/s',
-      rewards: { RLT: 0.5644, RST: 51.3046, BTC: 0.00000317, LTC: 0.001922, BNB: 0.000096, POL: 0.9611, XRP: 0.0961, DOGE: 5.2862, USDT: 0.2052 }
+      rewards: { RLT: 0.5, RST: 46, BTC: 0.0000039, LTC: 0.00172, BNB: 0.000086, POL: 0.86, XRP: 0.086, DOGE: 4.72, USDT: 0.199 }
     },
     '6a846d84d4be9e1aa9a15596': {
       name: 'Silver III',
       powerGoal: '250 PH/s',
-      rewards: { RLT: 2.0585, RST: 154.3893, BTC: 0.00000675, LTC: 0.007235, BNB: 0.000482, POL: 2.8941, XRP: 0.3859, DOGE: 5.7881, ETH: 0.000241, USDT: 0.2573 }
+      rewards: { RLT: 2, RST: 150, BTC: 0.0000069, LTC: 0.00702, BNB: 0.000468, POL: 2.81, XRP: 0.374, DOGE: 5.61, ETH: 0.000234, USDT: 0.291 }
     },
     '6a846d84d4be9e1aa9a15597': {
       name: 'Gold I',
       powerGoal: '650 PH/s',
-      rewards: { RLT: 1.5916, RST: 106.1038, BTC: 0.00001222, LTC: 0.00489, BNB: 0.000726, POL: 3.268, XRP: 0.2903, DOGE: 7.818, ETH: 0.00028, TRX: 1.9352, USDT: 0.3714 }
+      rewards: { RLT: 2.6, RST: 173, BTC: 0.000026, LTC: 0.00799, BNB: 0.001, POL: 5.34, XRP: 0.474, DOGE: 12.78, ETH: 0.000458, TRX: 3.16, USDT: 0.484 }
     },
     '6a846d84d4be9e1aa9a15598': {
       name: 'Gold II',
       powerGoal: '1.5 EH/s',
-      rewards: { RLT: 2.0937, RST: 157.0244, BTC: 0.00000638, LTC: 0.00255, BNB: 0.000486, POL: 2.53, XRP: 0.1651, DOGE: 7.846, ETH: 0.000262, TRX: 2.0393, SOL: 0.0075, HMT: 68.0439, USDT: 0.314 }
+      rewards: { RLT: 4.41, RST: 331, BTC: 0.0000208, LTC: 0.00537, BNB: 0.001022, POL: 5.33, XRP: 0.348, DOGE: 16.52, ETH: 0.000552, TRX: 4.29, SOL: 0.0158, HMT: 143, USDT: 0.661 }
     },
     '6a846d84d4be9e1aa9a15599': {
       name: 'Gold III',
       powerGoal: '3.5 EH/s',
-      rewards: { RLT: 4.2084, RST: 263.0258, BTC: 0.00002932, LTC: 0.00977, BNB: 0.001645, POL: 6.537, XRP: 0.6774, DOGE: 29.323, ETH: 0.00056, TRX: 7.7419, SOL: 0.01961, HMT: 1630.7601, USDT: 1.736 }
+      rewards: { RLT: 5.13, RST: 320, BTC: 0.0000455, LTC: 0.0119, BNB: 0.002004, POL: 7.96, XRP: 0.825, DOGE: 35.72, ETH: 0.000682, TRX: 9.43, SOL: 0.0239, HMT: 1986, USDT: 2.114 }
     },
     '6a846d84d4be9e1aa9a1559a': {
       name: 'Platinum I',
       powerGoal: '16 EH/s',
-      rewards: { RLT: 5.7428, RST: 417.6555, BTC: 0.00004205, LTC: 0.01956, BNB: 0.002275, POL: 14.483, XRP: 1.2103, DOGE: 32.273, ETH: 0.001243, TRX: 22.7545, SOL: 0.03083, ALGO: 36.5449, HMT: 4072.1415, USDT: 3.1324 }
+      rewards: { RLT: 4.3, RST: 313, BTC: 0.0000403, LTC: 0.01464, BNB: 0.001703, POL: 10.84, XRP: 0.906, DOGE: 24.15, ETH: 0.00093, TRX: 17.03, SOL: 0.0231, ALGO: 27.35, HMT: 3048, USDT: 2.344 }
     },
     '6a846d84d4be9e1aa9a1559b': {
       name: 'Platinum II',
       powerGoal: '50 EH/s',
-      rewards: { RLT: 2.6586, RST: 212.6904, BTC: 0.00002741, LTC: 0.01224, BNB: 0.001454, POL: 9.6936, XRP: 0.9694, DOGE: 24.476, ETH: 0.000935, TRX: 16.4791, SOL: 0.03555, ALGO: 14.8883, HMT: 3043.599, USDT: 1.9142 }
+      rewards: { RLT: 0.74, RST: 59, BTC: 0.0000104, LTC: 0.00341, BNB: 0.000405, POL: 2.6, XRP: 0.27, DOGE: 6.81, ETH: 0.00026, TRX: 4.59, SOL: 0.0099, ALGO: 4.15, HMT: 847, USDT: 0.533 }
     },
     '6a846d84d4be9e1aa9a1559c': {
       name: 'Platinum III',
       powerGoal: '100 EH/s',
-      rewards: { RLT: 1.9093, RST: 143.6189, BTC: 0.00002155, LTC: 0.01032, BNB: 0.001312, POL: 8.596, XRP: 0.7762, DOGE: 22.485, ETH: 0.00092, TRX: 17.259, SOL: 0.04542, ALGO: 11.6387, HMT: 3285.4745, USDT: 2.0756 }
+      rewards: { RLT: 1.45, RST: 109, BTC: 0.0000208, LTC: 0.00785, BNB: 0.000998, POL: 6.54, XRP: 0.59, DOGE: 17.1, ETH: 0.000699, TRX: 13.13, SOL: 0.0345, ALGO: 8.85, HMT: 2499, USDT: 1.579 }
     },
     '6a846d84d4be9e1aa9a1559d': {
       name: 'Diamond I',
       powerGoal: '200 EH/s',
-      rewards: { RST: 94.2671, BTC: 0.00001725, LTC: 0.01793, BNB: 0.001184, POL: 12.239, XRP: 1.0569, DOGE: 19.642, ETH: 0.000653, TRX: 4.3123, SOL: 0.00979, ALGO: 21.6814, USDT: 1.5083 }
+      rewards: { RST: 132, BTC: 0.000026, LTC: 0.02511, BNB: 0.001658, POL: 17.14, XRP: 1.48, DOGE: 27.51, ETH: 0.000915, TRX: 6.04, SOL: 0.0137, ALGO: 30.37, USDT: 2.112 }
     },
     '6a846d84d4be9e1aa9a1559e': {
       name: 'Diamond II',
       powerGoal: '375 EH/s',
-      rewards: { RST: 41.929, BTC: 0.00002662, LTC: 0.02146, BNB: 0.00221, POL: 11.485, XRP: 0.8926, DOGE: 30.051, ETH: 0.000574, TRX: 3.4003, SOL: 0.01231, ALGO: 33.0773, USDT: 2.7953 }
+      rewards: { RST: 63, BTC: 0.00004096, LTC: 0.03242, BNB: 0.003339, POL: 17.35, XRP: 1.349, DOGE: 45.4, ETH: 0.000867, TRX: 5.14, SOL: 0.0186, ALGO: 49.98, USDT: 4.223 }
     },
     '6a846d84d4be9e1aa9a1559f': {
       name: 'Diamond III',
       powerGoal: '650 EH/s',
-      rewards: { RST: 22.8695, BTC: 0.00001432, LTC: 0.01152, BNB: 0.001153, POL: 6.083, XRP: 0.4725, DOGE: 15.892, ETH: 0.00031, TRX: 1.9373, SOL: 0.00657, ALGO: 17.359, USDT: 1.3514 }
+      rewards: { RST: 41, BTC: 0.00003655, LTC: 0.02043, BNB: 0.002044, POL: 10.79, XRP: 0.838, DOGE: 28.18, ETH: 0.00055, TRX: 3.43, SOL: 0.0116, ALGO: 30.78, USDT: 2.396 }
     },
     '6a846d84d4be9e1aa9a155a0': {
       name: 'Titan I',
       powerGoal: '1.15 ZH/s',
-      rewards: { RST: 23.5358, BTC: 0.00001455, LTC: 0.011857, BNB: 0.001199, POL: 6.5601, XRP: 0.4923, DOGE: 16.3734, ETH: 0.000332, TRX: 2.0119, SOL: 0.007063, ALGO: 18.2403, USDT: 1.3886 }
+      rewards: { RST: 35, BTC: 0.0000374, LTC: 0.0178, BNB: 0.001799, POL: 9.85, XRP: 0.739, DOGE: 24.58, ETH: 0.000498, TRX: 3.02, SOL: 0.0106, ALGO: 27.38, USDT: 1.375 }
     },
     '6a846d84d4be9e1aa9a155a1': {
       name: 'Titan II',
       powerGoal: '2.16 ZH/s',
-      rewards: { RST: 22.2312, BTC: 0.00001123, LTC: 0.009882, BNB: 0.001011, POL: 5.5026, XRP: 0.4155, DOGE: 14.0371, ETH: 0.000281, TRX: 1.6845, SOL: 0.005952, ALGO: 15.0643, USDT: 1.161 }
+      rewards: { RST: 37, BTC: 0.0000272, LTC: 0.01651, BNB: 0.001688, POL: 9.19, XRP: 0.694, DOGE: 23.45, ETH: 0.000469, TRX: 2.81, SOL: 0.0099, ALGO: 25.17, USDT: 1.334 }
     },
     '6a846d84d4be9e1aa9a155a2': {
       name: 'Titan III',
       powerGoal: '4 ZH/s',
-      rewards: { RST: 38.2785, BTC: 0.0000253, LTC: 0.020656, BNB: 0.002066, POL: 11.4383, XRP: 0.8392, DOGE: 28.5313, ETH: 0.000555, TRX: 3.4857, SOL: 0.012265, ALGO: 31.4734, USDT: 2.5519 }
+      rewards: { RST: 72, BTC: 0.000074, LTC: 0.03899, BNB: 0.003899, POL: 21.59, XRP: 1.584, DOGE: 53.85, ETH: 0.001048, TRX: 6.58, SOL: 0.0231, ALGO: 59.4, USDT: 3.306 }
     },
     '6a846d84d4be9e1aa9a155a3': {
       name: 'Emerald I',
       powerGoal: '13 ZH/s',
-      rewards: { RST: 254.8733, BTC: 0.00000648, LTC: 0.009674, BNB: 0.000387, POL: 3.8696, XRP: 0.4644, DOGE: 6.7718, ETH: 0.000193, TRX: 1.7414, SOL: 0.006578, ALGO: 9.7872, USDT: 1.835 }
+      rewards: { RST: 588, BTC: 0.00001334, LTC: 0.02305, BNB: 0.000922, POL: 9.22, XRP: 1.107, DOGE: 16.14, ETH: 0.000461, TRX: 4.15, SOL: 0.0157, ALGO: 23.32, USDT: 4.372 }
     },
     '6a846d84d4be9e1aa9a155a4': {
       name: 'Emerald II',
       powerGoal: '25 ZH/s',
-      rewards: { RST: 410, BTC: 0.00000532, LTC: 0.009672, BNB: 0.000464, POL: 3.3656, XRP: 0.3868, DOGE: 5.803, ETH: 0.000194, TRX: 1.5474, SOL: 0.005803, ALGO: 8.173, USDT: 1.5324 }
+      rewards: { RST: 161, BTC: 0.000011679, LTC: 0.00492, BNB: 0.000236, POL: 1.71, XRP: 0.197, DOGE: 2.95, ETH: 0.000099, TRX: 0.79, SOL: 0.003, ALGO: 4.16, USDT: 0.779 }
     },
     '6a846d84d4be9e1aa9a155a5': {
       name: 'Emerald III',
       powerGoal: '70 ZH/s',
-      rewards: { RST: 205, BTC: 0.00000292, LTC: 0.003305, BNB: 0.000233, POL: 1.847, XRP: 0.1652, DOGE: 2.9162, ETH: 0.000117, TRX: 0.836, SOL: 0.002916, ALGO: 5.126, USDT: 0.8202 }
+      rewards: { RST: 41, BTC: 0.00000778, LTC: 0.00089, BNB: 0.000063, POL: 0.5, XRP: 0.045, DOGE: 0.79, ETH: 0.000031, TRX: 0.23, SOL: 0.0008, ALGO: 1.38, USDT: 0.221 }
     },
     '6a846d84d4be9e1aa9a155a6': {
       name: 'Legend',
       powerGoal: '1 YH/s',
-      rewards: { RST: 53.0994, BTC: 8.4e-7, LTC: 0.00084, BNB: 0.00005, POL: 0.42, XRP: 0.042, DOGE: 0.714, ETH: 0.000025, TRX: 0.21, SOL: 0.000672, ALGO: 1.3275, USDT: 0.2035 }
+      rewards: { RST: 175, BTC: 0.00000277, LTC: 0.00277, BNB: 0.000165, POL: 1.39, XRP: 0.139, DOGE: 2.36, ETH: 0.000099, TRX: 0.69, SOL: 0.0022, ALGO: 4.38, USDT: 0.671 }
     }
   },
 
