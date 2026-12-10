@@ -4,6 +4,15 @@
 const UI_Changelog = {
   updates: [
     {
+      date: '10 Dez 2026', time: '10:46', tag: 'fix', label: 'CORREÇÃO',
+      html: `<strong>SmartRoom: o bônus de set agora é calculado como no jogo.</strong>  O Impacto das miners instaladas ignorava o bônus de set.  Por isso, tirar uma peça de set parecia bem mais barato do que é.  Com duas notas do Royal Set no rack, o site contava só os 14 pontos de bônus próprio delas.  No jogo, tirá-las derrubou 39 pontos, porque a faixa de +25% do set também saía.
+      <ul class="guia-tl-list">
+        <li><strong>As faixas de um set se somam.</strong>  Antes, o site só contava a faixa máxima, e só com todas as peças.  Medido no jogo: o Royal Set dá +25% com 2 ou 3 peças e +70% com 4 (25 + 45).  No The Lost Treasure, tirar a 3ª peça derrubou 50 pontos de set, de 70 para 20.</li>
+        <li><strong>Impacto, Ganho e sugestões de troca incluem o set.</strong>  No Ganho de uma peça do inventário, o site supõe que ela entre no rack do próprio set.</li>
+        <li><strong>"Progresso dos Sets" mostra o valor acumulado de cada faixa,</strong> e não mais o valor isolado da faixa.</li>
+      </ul>`
+    },
+    {
       date: '09 Dez 2026', time: '13:30', tag: 'improved', label: 'MELHORIA',
       html: `<strong>Farm Calculator:</strong> block rewards revalidados nas 22 ligas.  O RollerCoin fez uma revisão geral: <strong>todas</strong> as ligas mudaram, e os valores agora são redondos.  As maiores altas foram <strong>Legend</strong> (+230%), <strong>Emerald I</strong> (+138%), <strong>Gold II</strong> (+111%) e <strong>Titan III</strong> (+89%).  As maiores quedas foram <strong>Emerald III</strong> (−73%), <strong>Platinum II</strong> (−72%), <strong>Bronze II</strong> (−63%) e <strong>Emerald II</strong> (−49%).  Cada célula mostra o valor <span style="color:#999;">antigo</span> em cima e o <strong>novo</strong> embaixo, com <span style="color:#28a745; font-weight:600;">▲ verde</span> pra aumento e <span style="color:#dc3545; font-weight:600;">▼ vermelho</span> pra queda.
       <div style="overflow-x:auto; margin-top:10px;">
