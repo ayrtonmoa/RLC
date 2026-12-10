@@ -4,6 +4,10 @@
 const UI_Changelog = {
   updates: [
     {
+      date: '10 Dez 2026', time: '10:55', tag: 'fix', label: 'CORREÇÃO',
+      html: `<strong>Farm e SmartRoom: metas de poder das 22 ligas atualizadas.</strong>  Junto com as recompensas, o RollerCoin mudou o poder necessário para entrar em cada liga.  A Emerald I agora vai de 24 a 150 ZH/s, e a Emerald II começa em 150 ZH/s.  Os atalhos "Topo de liga" do SmartRoom e a tabela da revisão de 09/12 já usam os valores novos.`
+    },
+    {
       date: '10 Dez 2026', time: '10:46', tag: 'fix', label: 'CORREÇÃO',
       html: `<strong>SmartRoom: o bônus de set agora é calculado como no jogo.</strong>  O Impacto das miners instaladas ignorava o bônus de set.  Por isso, tirar uma peça de set parecia bem mais barato do que é.  Com duas notas do Royal Set no rack, o site contava só os 14 pontos de bônus próprio delas.  No jogo, tirá-las derrubou 39 pontos, porque a faixa de +25% do set também saía.
       <ul class="guia-tl-list">
@@ -21,12 +25,12 @@ const UI_Changelog = {
         const powerGoals = {
           'Bronze I':'0 GH/s', 'Bronze II':'25 PH/s', 'Bronze III':'50 PH/s',
           'Silver I':'100 PH/s', 'Silver II':'150 PH/s', 'Silver III':'250 PH/s',
-          'Gold I':'650 PH/s', 'Gold II':'1.5 EH/s', 'Gold III':'3.5 EH/s',
-          'Platinum I':'16 EH/s', 'Platinum II':'50 EH/s', 'Platinum III':'100 EH/s',
-          'Diamond I':'200 EH/s', 'Diamond II':'375 EH/s', 'Diamond III':'650 EH/s',
-          'Titan I':'1.15 ZH/s', 'Titan II':'2.16 ZH/s', 'Titan III':'4 ZH/s',
-          'Emerald I':'13 ZH/s', 'Emerald II':'25 ZH/s', 'Emerald III':'70 ZH/s',
-          'Legend':'1 YH/s'
+          'Gold I':'800 PH/s', 'Gold II':'1.8 EH/s', 'Gold III':'6 EH/s',
+          'Platinum I':'20 EH/s', 'Platinum II':'60 EH/s', 'Platinum III':'90 EH/s',
+          'Diamond I':'180 EH/s', 'Diamond II':'350 EH/s', 'Diamond III':'800 EH/s',
+          'Titan I':'1.6 ZH/s', 'Titan II':'2.8 ZH/s', 'Titan III':'5 ZH/s',
+          'Emerald I':'24 ZH/s', 'Emerald II':'150 ZH/s', 'Emerald III':'1 YH/s',
+          'Legend':'100 YH/s'
         };
         const antes = {
           'Bronze I':     { RLT:3.0127, RST:160.6768, BTC:0.00000772, LTC:0.004825 },
