@@ -859,14 +859,13 @@ const UI_RoomPlanner = {
   },
 
   // Status de UM set dado um conjunto de miners "instaladas" (ou candidatas a instalar):
-  // quantas peças distintas do set batem, e se a faixa MÁXIMA do set está ativa.
+  // quantas peças distintas do set batem, e quanto bônus as faixas alcançadas dão.
   //
-  // Confirmado com 3 testes reais (remover Spade Note sozinha, Spade+Heart, e só Heart —
-  // sempre a partir das 4 peças completas): em NENHUM caso a faixa 1 (que só exige 2 peças)
-  // ficou ativa mesmo sobrando 2 ou 3 peças — o bônus sempre foi de +45% pra 0% inteiro, nunca
-  // pra +25%. Ou seja, o bônus de set NÃO é uma escada onde qualquer faixa alcançada conta —
-  // só a faixa MÁXIMA do set é avaliada, e ela é tudo-ou-nada: só ativa com TODAS as peças que
-  // ela exige, e cai pra ZERO com qualquer peça faltando (sem faixa intermediária de consolação).
+  // Regra medida no jogo em 2026-12-09 (substitui a de julho, que tratava o set como
+  // tudo-ou-nada pela faixa máxima): TODAS as faixas alcançadas contam e SE SOMAM.
+  // Royal Set (faixas +25% com 2 e +45% com 4): 2 peças deram +25, 3 peças +25 e 4 peças +70.
+  // The Lost Treasure (+20% com 2, +50% com 3, +80% com 4): tirar a 3ª peça derrubou 50
+  // pontos de set (70 para 20), e não 30, como seria se só a faixa mais alta contasse.
   //
   // O bônus de set só conta miners instaladas ESPECIFICAMENTE no rack temático do próprio set
   // (ex: as miners do Royal Set só contam se estiverem dentro do rack "Royal Rack 8" — em
@@ -878,9 +877,17 @@ const UI_RoomPlanner = {
     const elegiveis = racksDoSet ? minersInstaladas.filter(m => racksDoSet.has(m._rackId)) : minersInstaladas;
     const pecasInstaladas = set.miners.filter(sm => elegiveis.some(m => this._matchSetPiece(sm, m)));
     const qtd = pecasInstaladas.length;
-    const faixaMaxima = set.levels.reduce((max, lvl) => (!max || lvl.condition_amount > max.condition_amount) ? lvl : max, null);
-    const tierAtivo = (faixaMaxima && qtd >= faixaMaxima.condition_amount) ? faixaMaxima : null;
-    return { set, qtd, tierAtivo, protegidoMinimo: tierAtivo ? tierAtivo.condition_amount : 0, pecasInstaladas };
+    // Faixas alcançadas SOMAM (ver comentário acima): tierAtivo é um objeto sintético com a
+    // soma de todas elas, no mesmo formato de um nível do SetsData, e `faixaMaisAlta` é o
+    // nível real mais alto alcançado (usado pra marcar "você está aqui").
+    const alcancadas = set.levels.filter(lvl => qtd >= lvl.condition_amount);
+    const faixaMaisAlta = alcancadas.reduce((max, lvl) => (!max || lvl.condition_amount > max.condition_amount) ? lvl : max, null);
+    const tierAtivo = faixaMaisAlta ? {
+      condition_amount: faixaMaisAlta.condition_amount,
+      percent_power: alcancadas.reduce((s, lvl) => s + (lvl.percent_power || 0), 0),
+      bonus_power: alcancadas.reduce((s, lvl) => s + (lvl.bonus_power || 0), 0),
+    } : null;
+    return { set, qtd, tierAtivo, faixaMaisAlta, protegidoMinimo: tierAtivo ? tierAtivo.condition_amount : 0, pecasInstaladas };
   },
 
   // Bônus de TODOS os sets aplicável a um pool (instalado real ou simulado) — cada set ativo
@@ -890,14 +897,25 @@ const UI_RoomPlanner = {
   _calcularBonusDeSetsNoPool: function(pool, baseTotal, racks) {
     let percent = 0, flat = 0;
     if (typeof SetsData === 'undefined') return { percent, flat };
+    const fr = this._fracaoDeSetsNoPool(pool, racks);
+    return { percent: baseTotal * fr.pct, flat: fr.flat };
+  },
+
+  // Bônus de sets de um pool como FRAÇÃO da base (pct, ex: 0.70 = +70%) mais o fixo (flat),
+  // somando cada rack físico do set separadamente (ver _instanciasDoSet).  Usado pelo Impacto
+  // e pelo Ganho, que precisam do bônus de set antes e depois de uma única miner mudar.
+  _fracaoDeSetsNoPool: function(pool, racks) {
+    let pct = 0, flat = 0;
+    if (typeof SetsData === 'undefined') return { pct, flat };
     SetsData.sets.forEach(set => {
-      const racksDoSet = this._racksDoSet(set, racks || []);
-      const status = this._statusDoSet(set, pool, racksDoSet);
-      if (!status.tierAtivo) return;
-      if (status.tierAtivo.percent_power) percent += baseTotal * (status.tierAtivo.percent_power / 10000);
-      if (status.tierAtivo.bonus_power) flat += status.tierAtivo.bonus_power;
+      this._instanciasDoSet(set, racks || []).forEach(rackId => {
+        const status = this._statusDoSet(set, pool, new Set([rackId]));
+        if (!status.tierAtivo) return;
+        pct += (status.tierAtivo.percent_power || 0) / 10000;
+        flat += status.tierAtivo.bonus_power || 0;
+      });
     });
-    return { percent, flat };
+    return { pct, flat };
   },
 
   // Quanto poder REAL cada faixa de um set vale hoje, e quanto se perde caindo pra cada
@@ -932,10 +950,12 @@ const UI_RoomPlanner = {
       const niveisOrdenados = [...set.levels].sort((a, b) => a.condition_amount - b.condition_amount);
       const valorAtual = valorDaFaixa(statusInstalado.tierAtivo);
 
+      // valor de cada faixa = ACUMULADO até ela (as faixas se somam, ver _statusDoSet)
+      let acumulado = 0;
       const faixas = niveisOrdenados.map(lvl => ({
         condition_amount: lvl.condition_amount,
-        valor: valorDaFaixa(lvl),
-        ativa: statusInstalado.tierAtivo === lvl,
+        valor: (acumulado += valorDaFaixa(lvl)),
+        ativa: statusInstalado.faixaMaisAlta === lvl,
         alcancada: statusInstalado.qtd >= lvl.condition_amount,
       }));
 
@@ -952,7 +972,7 @@ const UI_RoomPlanner = {
         faixas,
         proximaFaixa: proximaFaixa ? {
           faltam: proximaFaixa.condition_amount - statusInstalado.qtd,
-          ganho: valorDaFaixa(proximaFaixa) - valorAtual,
+          ganho: valorDaFaixa(proximaFaixa),
         } : null,
       };
     }).filter(Boolean);
@@ -1399,9 +1419,12 @@ const UI_RoomPlanner = {
           const racksDoSet = new Set([rackId]);
           const status = this._statusDoSet(set, instaladasComIndex, racksDoSet);
           if (!status.protegidoMinimo || !status.tierAtivo) return;
-          const valorDaFaixaAtual = status.tierAtivo.percent_power
-            ? basePowerRealAtual * (status.tierAtivo.percent_power / 10000)
-            : status.tierAtivo.bonus_power;
+          // Faixas somam: tirar uma peça das protegidas derruba só a faixa MAIS ALTA (as de
+          // baixo continuam), então o valor a proteger é o dessa faixa, não o acumulado.
+          const faixaTopo = status.faixaMaisAlta;
+          const valorDaFaixaAtual = faixaTopo.percent_power
+            ? basePowerRealAtual * (faixaTopo.percent_power / 10000)
+            : faixaTopo.bonus_power;
           const valorPorPeca = valorDaFaixaAtual / status.protegidoMinimo;
           const instaladas = instaladasComIndex
             .filter(m => m._rackId === rackId)
@@ -1867,16 +1890,24 @@ const UI_RoomPlanner = {
     });
 
     const rackBonusAtual = pool.reduce((s, m) => s + m.power * (rackFactorMap[m._rackId] || 0), 0);
-    const poderAtualPool = base + base * bonusPercentualTotal + rackBonusAtual + (userData.powerData.games || 0) + (userData.powerData.temp || 0);
+    // Bônus de set entra junto com o de coleção (% sobre a base) ou como valor fixo.  Sem isso,
+    // tirar uma peça de set parecia barato: no teste de 2026-12-09 as duas notas do Royal Set
+    // mostravam 60 Eh/s de Impacto e custaram 164 Eh/s no jogo (faltavam os +25% do set).
+    const setsAtual = this._fracaoDeSetsNoPool(pool, racks);
+    const poderAtualPool = base + base * (bonusPercentualTotal + setsAtual.pct) + setsAtual.flat + rackBonusAtual + (userData.powerData.games || 0) + (userData.powerData.temp || 0);
 
     pool.forEach((m, i) => {
       const key = m.name.toLowerCase() + '|' + (m.level || m.level_label || '').toLowerCase();
       const ehPrimeira = primeiraOcorrencia[key] === i;
       const minerBonusPercent = ehPrimeira ? ((m.bonus_percent || 0) / 10000) : 0;
 
+      // só recalcula o set se ela for peça de algum set (barato pra todas as outras)
+      const ehPecaDeSet = typeof SetsData !== 'undefined' && SetsData.sets.some(set => set.miners.some(sm => this._matchSetPiece(sm, m)));
+      const setsSem = ehPecaDeSet ? this._fracaoDeSetsNoPool(pool.filter((_, j) => j !== i), racks) : setsAtual;
+
       const novaBase = base - m.power;
-      const novoBonusPercentual = bonusPercentualTotal - minerBonusPercent;
-      const novoBonusPower = novaBase * novoBonusPercentual;
+      const novoBonusPercentual = bonusPercentualTotal - minerBonusPercent + setsSem.pct;
+      const novoBonusPower = novaBase * novoBonusPercentual + setsSem.flat;
       const perdaRack = m.power * (rackFactorMap[m._rackId] || 0);
       const novoRackBonus = rackBonusAtual - perdaRack;
       const novoPoderTotal = novaBase + novoBonusPower + novoRackBonus + (userData.powerData.games || 0) + (userData.powerData.temp || 0);
@@ -2144,14 +2175,30 @@ const UI_RoomPlanner = {
 
     const rackBonusAtual = poolInstalado.reduce((s, m) => s + m.power * (rackFactorMap[m._rackId] || 0), 0);
     const extras = (userData.powerData.games || 0) + (userData.powerData.temp || 0);
-    const poderAtual = base + base * bonusPercentualTotal + rackBonusAtual + extras;
+    const setsAtual = this._fracaoDeSetsNoPool(poolInstalado, racks);
+    const poderAtual = base + base * (bonusPercentualTotal + setsAtual.pct) + setsAtual.flat + rackBonusAtual + extras;
 
     grupos.forEach(g => {
       const key = g.name.toLowerCase() + '|' + (g.level || g.level_label || '').toLowerCase();
       const ehPrimeira = !chavesInstaladas.has(key);
+
+      // Peça de set: supõe que ela entre no rack do próprio set (o único lugar onde conta) e
+      // pega o melhor caso entre os racks desse set que existirem.  Se não houver rack do set,
+      // nada muda.  Não confere se o rack tem célula livre: isso só se sabe ao encaixar.
+      let setsCom = setsAtual;
+      if (typeof SetsData !== 'undefined') {
+        SetsData.sets.forEach(set => {
+          if (!set.miners.some(sm => this._matchSetPiece(sm, g))) return;
+          this._instanciasDoSet(set, racks).forEach(rackId => {
+            const teste = this._fracaoDeSetsNoPool(poolInstalado.concat([{ name: g.name, power: g.power, _rackId: rackId }]), racks);
+            if (teste.pct * base + teste.flat > setsCom.pct * base + setsCom.flat) setsCom = teste;
+          });
+        });
+      }
+
       const novaBase = base + g.power;
-      const novoBonusPercentual = bonusPercentualTotal + (ehPrimeira ? (g.bonus_percent || 0) / 10000 : 0);
-      const novoPoder = novaBase + novaBase * novoBonusPercentual + rackBonusAtual + extras;
+      const novoBonusPercentual = bonusPercentualTotal + (ehPrimeira ? (g.bonus_percent || 0) / 10000 : 0) + setsCom.pct;
+      const novoPoder = novaBase + novaBase * novoBonusPercentual + setsCom.flat + rackBonusAtual + extras;
       g._impact = novoPoder - poderAtual;
       g._primeira = ehPrimeira;
     });

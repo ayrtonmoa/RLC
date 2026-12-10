@@ -97,7 +97,12 @@ calcularImpactos(user) {
     const novoRackBonus = user.powerData.racks - perdaRackBonus;
     
     const novoPoderTotal = novaBaseTotal + novoBonusPower + novoRackBonus + user.powerData.games + user.powerData.temp;
-    const impactoReal = poderTotalAtual - novoPoderTotal;
+    // Peça de set: tirar pode derrubar uma faixa do set (as faixas somam, ver
+    // UI_RoomPlanner._statusDoSet).  Sem isso o Impacto ignorava o bônus de set inteiro.
+    const perdaSet = (typeof UI_RoomPlanner !== 'undefined' && UI_RoomPlanner._impactoDeRemoverPecaDeSet)
+      ? (UI_RoomPlanner._impactoDeRemoverPecaDeSet(user, index) || { perda: 0 }).perda
+      : 0;
+    const impactoReal = poderTotalAtual - novoPoderTotal + perdaSet;
     
     const perdaBase = basePowerGHS;
     const perdaBonusDeColecao = ehPrimeira ? (baseTotalMiners * minerBonusPercent) : 0;
