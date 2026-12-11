@@ -4,6 +4,15 @@
 const UI_Changelog = {
   updates: [
     {
+      date: '11 Dez 2026', time: '14:06', tag: 'fix', label: 'CORREÇÃO',
+      html: `<strong>SmartRoom: o Auto-Otimizar agora escolhe melhor as miners.</strong>  No modo de poder máximo, ele dava peso demais ao bônus % e de menos ao poder da miner.  Por isso, podia sugerir uma sala mais fraca que a atual.
+      <ul class="guia-tl-list">
+        <li><strong>Escolha mais precisa:</strong> o peso do bônus e do poder agora é calculado com as miners que realmente entram na sala.</li>
+        <li><strong>Trocas conferidas:</strong> antes de mostrar o plano, o site testa se outras trocas aumentam o poder, inclusive montar ou desmontar sets.</li>
+        <li><strong>Se não houver ganho, nada muda:</strong> quando não encontra uma sala melhor, o site mantém a atual.  Se ela passar do limite de poder escolhido, ele ainda tira miners para caber.</li>
+      </ul>`
+    },
+    {
       date: '11 Dez 2026', time: '14:05', tag: 'improved', label: 'MELHORIA',
       html: `<strong>Catálogo de miners atualizado:</strong> 9.655 → 9.673 (18 novas, nenhuma removida).  Três famílias de merge completas, com os 6 tiers do Common ao Unreal: <strong>Frostbite Forge</strong>, <strong>Frostbyte</strong> e <strong>Ice Breaker</strong>.`
     },

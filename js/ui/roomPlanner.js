@@ -1389,8 +1389,249 @@ const UI_RoomPlanner = {
     this.sim.resetar(userData);
 
     const racks = userData.roomData.racks || [];
+    const limiteGH = this._tetoEmPoderTotal();
+    const poderAtual = userData.powerData.current_power;
+    const salaAtual = {
+      rackAssignments: this.sim.rackAssignments,
+      banco: this.sim.banco,
+      poderEstimado: poderAtual,
+      limiteInfo: limiteGH ? { limiteGH, removidas: 0, recolocadas: 0, inalcancavel: false } : null,
+    };
+
+    // 1) A primeira estimativa de base e multiplicador olha só o poder bruto e erra feio numa
+    //    sala com muito bônus (medido em 2026-12-11: 465,7 Eh/s e 60x, contra 437,3 Eh/s e
+    //    85,7x reais), o que supervaloriza % de bônus.  Por isso a seleção se repete usando os
+    //    números do plano anterior, até estabilizar.  Roda sem o teto: com ele, a sala cortada
+    //    daria uma base pequena demais como referência.
+    const planos = [];
+    let plano = this._montarPlano(userData, null, null);
+    planos.push(plano);
+    let estimativa = null;
+    for (let volta = 0; volta < 6; volta++) {
+      const nova = this._estimativaDoPool(Object.values(plano.rackAssignments).flat(), racks);
+      const estavel = estimativa && Math.abs(nova.base / estimativa.base - 1) < 1e-4
+        && Math.abs(nova.multiplicador / estimativa.multiplicador - 1) < 1e-4;
+      if (estavel || !nova.base) break;
+      estimativa = nova;
+      plano = this._montarPlano(userData, estimativa, null);
+      planos.push(plano);
+    }
+
+    // 2) Confere trocas com o cálculo exato, partindo do melhor plano E da sala atual.  Empate
+    //    fica com a sala atual, então o resultado nunca é pior que ela.
+    const maiorPlano = planos.reduce((a, b) => b.poderEstimado > a.poderEstimado ? b : a);
+    const refinadoPlano = this._refinarPorTrocas(maiorPlano, racks, userData);
+    const refinadoAtual = this._refinarPorTrocas(salaAtual, racks, userData);
+    let melhor = refinadoPlano.poderEstimado > refinadoAtual.poderEstimado * (1 + 1e-6) ? refinadoPlano : refinadoAtual;
+    melhor.limiteInfo = salaAtual.limiteInfo;
+
+    // 3) Passou do teto: aí sim monta com corte, e a sala atual só perde se couber algo melhor.
+    if (limiteGH && melhor.poderEstimado > limiteGH) {
+      const comTeto = [this._montarPlano(userData, null, limiteGH)];
+      if (estimativa) comTeto.push(this._montarPlano(userData, estimativa, limiteGH));
+      const cabem = comTeto.filter(p => p.poderEstimado <= limiteGH);
+      melhor = cabem.length
+        ? cabem.reduce((a, b) => b.poderEstimado > a.poderEstimado ? b : a)
+        : comTeto.reduce((a, b) => b.poderEstimado < a.poderEstimado ? b : a);
+      if (poderAtual <= limiteGH && (!cabem.length || melhor.poderEstimado <= poderAtual * (1 + 1e-6))) melhor = salaAtual;
+    }
+
+    const allPlaced = Object.values(melhor.rackAssignments).flat();
+    this._limiteInfo = melhor.limiteInfo;
+    this.sim.rackAssignments = melhor.rackAssignments;
+    this.sim.banco = melhor.banco;
+    this.sim.poderEstimado = melhor.poderEstimado;
+    this.sim.totalPlaced = allPlaced.length;
+    this.sim.totalPool = allPlaced.length + melhor.banco.length;
+    this.sim.ativo = true;
+
+    this._plannerMode = 'otimizado';
+    this._selectedSlot = null;
+
+    this._rerender();
+  },
+
+  // Poder base e multiplicador (1 + coleção + sets) reais de um conjunto de miners já alocado.
+  _estimativaDoPool: function(pool, racks) {
+    const vistos = new Set();
+    let base = 0, bonus = 0;
+    pool.forEach(m => {
+      base += m.power;
+      const key = m.name.toLowerCase() + '|' + (m.level || '').toLowerCase();
+      if (!vistos.has(key)) { vistos.add(key); bonus += m.bonus_percent || 0; }
+    });
+    return { base, multiplicador: 1 + bonus / 10000 + this._fracaoDeSetsNoPool(pool, racks).pct };
+  },
+
+  // Busca local: troca miner da sala por miner do banco sempre que o poder EXATO sobe, até não
+  // sobrar troca que ajude.  Peça de set também é testada em grupo (desmontar ou completar uma
+  // faixa), porque uma a uma a troca parece ruim: a primeira já perde a faixa inteira.
+  // No modo 'preservar', miner instalada nunca sai.
+  _refinarPorTrocas: function(plano, racks, userData) {
+    const preservar = this._preservandoInstaladas();
+    const cel = m => m.cells || 2;
+    const chave = m => m.name.toLowerCase() + '|' + (m.level || '').toLowerCase();
+    const fator = {}, capacidade = {};
+    racks.forEach(r => {
+      fator[r._id] = (r.bonus || 0) / 10000;
+      capacidade[r._id] = (r.rack_info?.width || 2) * (r.rack_info?.height || 3);
+    });
+    const ehPeca = m => typeof SetsData !== 'undefined' && SetsData.sets.some(set => set.miners.some(sm => this._matchSetPiece(sm, m)));
+    const instancias = [];
+    if (typeof SetsData !== 'undefined') {
+      SetsData.sets.forEach(set => this._instanciasDoSet(set, racks).forEach(rackId => instancias.push({ set, rackId })));
+    }
+    const racksDeSet = new Set(instancias.map(i => i.rackId));
+
+    let sala = [], banco = plano.banco.map(m => ({ ...m, _peca: ehPeca(m) }));
+    Object.keys(plano.rackAssignments).forEach(rid => plano.rackAssignments[rid].forEach(m => sala.push({ ...m, _rackId: rid, _peca: ehPeca(m) })));
+    const poder = lista => this._poderBrutoRecalculado(lista, racks);
+    const podeSair = m => !preservar || m._minerIndexOriginal == null;
+    const paraBanco = m => { const c = { ...m }; delete c._rackId; delete c._pecaDeSetFixa; return c; };
+    const paraSala = (m, rackId, sai) => {
+      const c = { ...m, _rackId: rackId };
+      delete c._placementY; delete c._placementX;
+      if (sai && sai._placementY != null) { c._placementY = sai._placementY; c._placementX = sai._placementX; }
+      return c;
+    };
+
+    // Melhor movimento simples: trocar uma da sala por uma do banco, ou ocupar célula livre.
+    const melhorSimples = (sl, bc, opcoes) => {
+      const o = opcoes || {};
+      const livre = { ...capacidade };
+      let base = 0, rack = 0, bonus = 0;
+      const qtd = {};
+      sl.forEach(m => {
+        livre[m._rackId] -= cel(m);
+        base += m.power;
+        rack += m.power * (fator[m._rackId] || 0);
+        const k = chave(m);
+        if (!qtd[k]) bonus += m.bonus_percent || 0;
+        qtd[k] = (qtd[k] || 0) + 1;
+      });
+      const sets = this._fracaoDeSetsNoPool(sl, racks);
+      const total = (b, bon, st, rk) => b * (1 + bon / 10000 + st.pct) + st.flat + rk;
+      const agora = total(base, bonus, sets, rack);
+      // uma amostra de cada miner distinta do banco basta
+      const vistos = new Set(), opc = [];
+      bc.forEach((m, i) => {
+        if (o.bancoOk && !o.bancoOk(m)) return;
+        const k = chave(m) + '|' + m.power + '|' + cel(m);
+        if (!vistos.has(k)) { vistos.add(k); opc.push({ m, i, k: chave(m) }); }
+      });
+      let melhor = null;
+      const avaliar = (rid, idxSai) => {
+        const sai = idxSai == null ? null : sl[idxSai];
+        const espaco = livre[rid] + (sai ? cel(sai) : 0);
+        const kSai = sai && chave(sai);
+        const bonusSem = bonus - (sai && qtd[kSai] === 1 ? (sai.bonus_percent || 0) : 0);
+        const baseSem = base - (sai ? sai.power : 0);
+        const f = fator[rid] || 0;
+        const semSai = racksDeSet.has(rid) ? sl.filter((_, j) => j !== idxSai) : null;
+        const setsSemSai = semSai && sai && sai._peca ? this._fracaoDeSetsNoPool(semSai, racks) : sets;
+        opc.forEach(({ m, i, k }) => {
+          if (cel(m) > espaco) return;
+          const jaTem = (qtd[k] || 0) - (kSai === k ? 1 : 0) > 0;
+          const st = semSai && m._peca ? this._fracaoDeSetsNoPool([...semSai, { ...m, _rackId: rid }], racks) : setsSemSai;
+          const ganho = total(baseSem + m.power, bonusSem + (jaTem ? 0 : (m.bonus_percent || 0)), st, rack - (sai ? sai.power * f : 0) + m.power * f) - agora;
+          if (!melhor || ganho > melhor.ganho) melhor = { ganho, idxSai, idxEntra: i, rid };
+        });
+      };
+      racks.forEach(r => {
+        if (o.rackId && r._id !== o.rackId) return;
+        if (livre[r._id] > 0) avaliar(r._id, null);
+      });
+      if (!o.soLivre) sl.forEach((m, j) => {
+        if (!podeSair(m) || (o.rackId && m._rackId !== o.rackId) || (o.salaOk && !o.salaOk(m))) return;
+        if (capacidade[m._rackId] != null) avaliar(m._rackId, j);
+      });
+      return melhor;
+    };
+    const aplicar = (sl, bc, mv) => {
+      const entra = bc.splice(mv.idxEntra, 1)[0];
+      if (mv.idxSai == null) { sl.push(paraSala(entra, mv.rid)); return; }
+      const sai = sl[mv.idxSai];
+      sl[mv.idxSai] = paraSala(entra, mv.rid, sai);
+      bc.push(paraBanco(sai));
+    };
+
+    // Movimentos em grupo, um rack de set por vez.
+    const gruposDeSet = () => {
+      const tentativas = [];
+      instancias.forEach(({ set, rackId }) => {
+        const doSet = m => set.miners.some(sm => this._matchSetPiece(sm, m));
+        const slotDe = m => set.miners.find(sm => this._matchSetPiece(sm, m));
+        // a) desmontar: tira 2, 3, ... peças (as mais fracas primeiro) e preenche com outras
+        const ordem = sala.filter(m => m._rackId === rackId && doSet(m) && podeSair(m)).sort((a, b) => a.power - b.power);
+        for (let k = 2; k <= ordem.length; k++) {
+          const tirar = new Set(ordem.slice(0, k));
+          const sl = sala.filter(m => !tirar.has(m)), bc = banco.slice();
+          const proibidas = new Set(ordem.slice(0, k).map(m => slotDe(m)));
+          for (let n = 0; n < k * 2; n++) {
+            const mv = melhorSimples(sl, bc, { rackId, soLivre: true, bancoOk: m => !doSet(m) || !proibidas.has(slotDe(m)) });
+            if (!mv) break;
+            aplicar(sl, bc, mv);
+          }
+          tirar.forEach(m => bc.push(paraBanco(m)));
+          tentativas.push({ sl, bc });
+        }
+        // b) completar: põe as peças que faltam, sempre no lugar que perde menos
+        const sl = sala.slice(), bc = banco.slice();
+        for (let n = 0; n < set.miners.length; n++) {
+          const tem = new Set(sl.filter(m => m._rackId === rackId && doSet(m)).map(m => slotDe(m)));
+          const mv = melhorSimples(sl, bc, { rackId, salaOk: m => !doSet(m), bancoOk: m => doSet(m) && !tem.has(slotDe(m)) });
+          if (!mv) break;
+          aplicar(sl, bc, mv);
+          tentativas.push({ sl: sl.slice(), bc: bc.slice() });
+        }
+      });
+      return tentativas;
+    };
+
+    const inicial = poder(sala);
+    let atual = inicial;
+    const minimo = Math.abs(inicial) * 1e-6;  // ganho menor que isso não paga o trabalho da troca
+    for (let passos = 0; passos < 300; passos++) {
+      const mv = melhorSimples(sala, banco);
+      if (mv && mv.ganho > minimo) {
+        aplicar(sala, banco, mv);
+        atual = poder(sala);
+        continue;
+      }
+      const grupo = gruposDeSet().map(t => ({ ...t, p: poder(t.sl) })).reduce((a, b) => (!a || b.p > a.p) ? b : a, null);
+      if (!grupo || grupo.p <= atual + minimo) break;
+      sala = grupo.sl;
+      banco = grupo.bc;
+      atual = grupo.p;
+    }
+
+    // Cópia idêntica: se uma instalada foi pro banco e uma igual entrou do inventário, é a
+    // própria instalada que fica (evita mandar tirar uma miner pra pôr outra igual).
+    sala.forEach((m, i) => {
+      if (m._minerIndexOriginal != null) return;
+      const j = banco.findIndex(b => b._minerIndexOriginal != null && chave(b) === chave(m) && b.power === m.power && cel(b) === cel(m));
+      if (j === -1) return;
+      const c = { ...banco[j], _rackId: m._rackId };
+      delete c._placementY; delete c._placementX;
+      banco[j] = paraBanco(m);
+      sala[i] = c;
+    });
+
+    const rackAssignments = {};
+    Object.keys(plano.rackAssignments).forEach(rid => { rackAssignments[rid] = []; });
+    sala.forEach(m => { delete m._peca; rackAssignments[m._rackId].push(m); });
+    banco.forEach(m => { delete m._peca; });
+    return { ...plano, rackAssignments, banco, poderEstimado: this._calcularPoderEstimado(sala, racks, userData) };
+  },
+
+  // Monta UM plano completo (seleção, encaixe nos racks e corte pelo teto) sem mexer na
+  // simulação.  `estimativa` ({ base, multiplicador }) substitui a referência inicial por poder
+  // bruto; `limiteGH` null monta sem teto.
+  _montarPlano: function(userData, estimativa, limiteGH) {
+    const racks = userData.roomData.racks || [];
     const roomMiners = userData.roomData.miners || [];
     const invMiners = UI_Inventario.minersCached || [];
+    let limiteInfo = null;
 
     const racksOrdenados = [...racks].sort((a, b) => (b.bonus || 0) - (a.bonus || 0));
     const rackAssignments = {};
@@ -1502,7 +1743,8 @@ const UI_RoomPlanner = {
         vistosEstimativa.add(key);
       }
     });
-    const multiplicadorBonus = 1 + (bonusSumEstimado / 10000);
+    if (estimativa) baseEstimadaFinal = estimativa.base;
+    const multiplicadorBonus = estimativa ? estimativa.multiplicador : 1 + (bonusSumEstimado / 10000);
 
     // Empurrão de valor pra peças de set que faltam pra destravar a PRÓXIMA faixa de bônus
     // daquele set (ex: Royal Set tem +45% na faixa de 4 peças — se você tem 3 instaladas e
@@ -1753,8 +1995,6 @@ const UI_RoomPlanner = {
     // encheria de volta os buracos que a limitação acabou de abrir.
     // Teto já convertido pra poder total (ver _tetoEmPoderTotal): o usuário digita o teto
     // da liga, mas o corte raciocina em total. Sem boost ativo os dois são iguais.
-    const limiteGH = this._tetoEmPoderTotal();
-    this._limiteInfo = null;
     if (limiteGH) {
       const info = this._aplicarLimiteDePoder(rackAssignments, bancoInicial, racks, userData, limiteGH, rackCapacity);
 
@@ -1798,7 +2038,7 @@ const UI_RoomPlanner = {
         info.recolocadas += extra.recolocadas;
         info.inalcancavel = extra.inalcancavel;
       }
-      this._limiteInfo = { limiteGH, ...info };
+      limiteInfo = { limiteGH, ...info };
     }
 
     // Última palavra sobre QUAL rack específico cada miner ocupa dentro da sua faixa de
@@ -1840,19 +2080,7 @@ const UI_RoomPlanner = {
 
     const allPlaced = Object.values(rackAssignments).flat();
     const poderEstimado = this._calcularPoderEstimado(allPlaced, racks, userData);
-    const totalPool = pool.length;
-
-    this.sim.rackAssignments = rackAssignments;
-    this.sim.banco = bancoInicial;
-    this.sim.poderEstimado = poderEstimado;
-    this.sim.totalPlaced = allPlaced.length;
-    this.sim.totalPool = totalPool;
-    this.sim.ativo = true;
-
-    this._plannerMode = 'otimizado';
-    this._selectedSlot = null;
-
-    this._rerender();
+    return { rackAssignments, banco: bancoInicial, poderEstimado, limiteInfo };
   },
 
   resetarSimulacao: function() {
