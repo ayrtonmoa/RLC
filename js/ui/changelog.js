@@ -4,6 +4,10 @@
 const UI_Changelog = {
   updates: [
     {
+      date: '11 Dez 2026', time: '14:05', tag: 'improved', label: 'MELHORIA',
+      html: `<strong>Catálogo de miners atualizado:</strong> 9.655 → 9.673 (18 novas, nenhuma removida).  Três famílias de merge completas, com os 6 tiers do Common ao Unreal: <strong>Frostbite Forge</strong>, <strong>Frostbyte</strong> e <strong>Ice Breaker</strong>.`
+    },
+    {
       date: '10 Dez 2026', time: '10:55', tag: 'fix', label: 'CORREÇÃO',
       html: `<strong>Farm e SmartRoom: metas de poder das 22 ligas atualizadas.</strong>  Junto com as recompensas, o RollerCoin mudou o poder necessário para entrar em cada liga.  A Emerald I agora vai de 24 a 150 ZH/s, e a Emerald II começa em 150 ZH/s.  Os atalhos "Topo de liga" do SmartRoom e a tabela da revisão de 09/12 já usam os valores novos.`
     },
