@@ -4,6 +4,10 @@
 const UI_Changelog = {
   updates: [
     {
+      date: '13 Dez 2026', time: '15:14', tag: 'improved', label: 'MELHORIA',
+      html: `<strong>Catálogo de miners atualizado:</strong> 9.673 → 9.679 (6 novas, nenhuma removida).  Uma família de merge completa, com os 6 tiers do Common ao Unreal: <strong>Slalom Striker</strong>.`
+    },
+    {
       date: '11 Dez 2026', time: '14:06', tag: 'fix', label: 'CORREÇÃO',
       html: `<strong>SmartRoom: o Auto-Otimizar agora escolhe melhor as miners.</strong>  No modo de poder máximo, ele dava peso demais ao bônus % e de menos ao poder da miner.  Por isso, podia sugerir uma sala mais fraca que a atual.
       <ul class="guia-tl-list">
