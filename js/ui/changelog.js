@@ -4,6 +4,10 @@
 const UI_Changelog = {
   updates: [
     {
+      date: '15 Dez 2026', time: '14:06', tag: 'improved', label: 'MELHORIA',
+      html: `<strong>Catálogo de miners atualizado:</strong> 9.679 → 9.697 (18 novas, nenhuma removida).  Três famílias de merge completas, com os 6 tiers do Common ao Unreal: <strong>Baron's Wrath</strong>, <strong>Diamond</strong> e <strong>Maker Triad</strong>.`
+    },
+    {
       date: '13 Dez 2026', time: '15:14', tag: 'improved', label: 'MELHORIA',
       html: `<strong>Catálogo de miners atualizado:</strong> 9.673 → 9.679 (6 novas, nenhuma removida).  Uma família de merge completa, com os 6 tiers do Common ao Unreal: <strong>Slalom Striker</strong>.`
     },
