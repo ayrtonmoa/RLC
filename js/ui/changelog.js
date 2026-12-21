@@ -4,6 +4,13 @@
 const UI_Changelog = {
   updates: [
     {
+      date: '21 Dez 2026', time: '14:14', tag: 'improved', label: 'MELHORIA',
+      html: `<strong>Catálogo de miners atualizado:</strong> 9.721 → 9.730 (9 novas, nenhuma removida).  Uma família de merge completa, com os 6 tiers do Common ao Unreal: <strong>Santa's Stash</strong>.
+      <ul class="guia-tl-list">
+        <li><strong>Três famílias entraram incompletas:</strong> <strong>Claus Vote</strong>, <strong>Krampus Vote</strong> e <strong>Silent Night</strong> vieram só com a base.  Os tiers que faltam ainda não existem no jogo.</li>
+      </ul>`
+    },
+    {
       date: '20 Dez 2026', time: '14:13', tag: 'improved', label: 'MELHORIA',
       html: `<strong>Catálogo de miners atualizado:</strong> 9.715 → 9.721 (6 novas, nenhuma removida).  Uma família de merge completa, com os 6 tiers do Common ao Unreal: <strong>Chill Protocol</strong>.`
     },
