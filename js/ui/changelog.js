@@ -4,6 +4,10 @@
 const UI_Changelog = {
   updates: [
     {
+      date: '22 Dez 2026', time: '14:12', tag: 'improved', label: 'MELHORIA',
+      html: `<strong>Catálogo de miners atualizado:</strong> 9.730 → 9.748 (18 novas, nenhuma removida).  Três famílias de merge completas, com os 6 tiers do Common ao Unreal: <strong>Chimney Sweep</strong>, <strong>Off-piste</strong> e <strong>Resting Grinch Face</strong>.`
+    },
+    {
       date: '22 Dez 2026', time: '07:35', tag: 'improved', label: 'MELHORIA',
       html: `<strong>SmartRoom: novo modo "Trocar as mais fracas" e Máximo poder mais completo.</strong>  Desde 11 Dez, o Máximo poder às vezes mostrava só trocas simples, sem re-arrumar a sala.  Isso acontecia porque ele não testava mudar de rack as miners que já estavam instaladas.
       <ul class="guia-tl-list">
