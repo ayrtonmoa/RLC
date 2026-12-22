@@ -4,6 +4,15 @@
 const UI_Changelog = {
   updates: [
     {
+      date: '22 Dez 2026', time: '07:35', tag: 'improved', label: 'MELHORIA',
+      html: `<strong>SmartRoom: novo modo "Trocar as mais fracas" e Máximo poder mais completo.</strong>  Desde 11 Dez, o Máximo poder às vezes mostrava só trocas simples, sem re-arrumar a sala.  Isso acontecia porque ele não testava mudar de rack as miners que já estavam instaladas.
+      <ul class="guia-tl-list">
+        <li><strong>🔁 Trocar as mais fracas (novo):</strong> troca miners da sala por outras melhores do inventário e não mexe nas demais.  Rende mais que o Preservar sala, com bem menos trabalho que o Máximo poder.</li>
+        <li><strong>🚀 Máximo poder:</strong> agora também testa levar miners instaladas para racks de bônus maior.  Quando a re-arrumação render mais, é ela que aparece.</li>
+        <li><strong>📌 Preservar sala:</strong> sem mudanças.  A sala fica como está, e o inventário só entra nas vagas livres.</li>
+      </ul>`
+    },
+    {
       date: '21 Dez 2026', time: '14:14', tag: 'improved', label: 'MELHORIA',
       html: `<strong>Catálogo de miners atualizado:</strong> 9.721 → 9.730 (9 novas, nenhuma removida).  Uma família de merge completa, com os 6 tiers do Common ao Unreal: <strong>Santa's Stash</strong>.
       <ul class="guia-tl-list">

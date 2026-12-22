@@ -22,6 +22,8 @@ const UI_RoomPlanner = {
   //                 a liga sem desmontar a sala que já está pronta.
   //   'maximo'    — tudo compete por valor, instalada e inventário no mesmo saldo.  Extrai
   //                 o máximo de poder possível, ao custo de mandar remontar meia sala.
+  //   'trocar':     parte da sala atual e só aceita troca de uma miner da sala por uma do
+  //                 inventário que aumente o poder.  Nada muda de rack.
   // Sem essa escolha o app impunha 'preservar' a todo mundo, o que sabota justamente quem
   // abre o SmartRoom pra descobrir o teto do que a coleção dele consegue alcançar.
   _MODO_PADRAO: 'maximo',
@@ -31,7 +33,7 @@ const UI_RoomPlanner = {
     if (this._modoOtimizacao) return this._modoOtimizacao;
     try {
       const salvo = localStorage.getItem('smartroom_modo_otimizacao');
-      this._modoOtimizacao = (salvo === 'preservar' || salvo === 'maximo') ? salvo : this._MODO_PADRAO;
+      this._modoOtimizacao = (salvo === 'preservar' || salvo === 'maximo' || salvo === 'trocar') ? salvo : this._MODO_PADRAO;
     } catch {
       this._modoOtimizacao = this._MODO_PADRAO;
     }
@@ -39,7 +41,7 @@ const UI_RoomPlanner = {
   },
 
   setModoOtimizacao: function(modo) {
-    if (modo !== 'preservar' && modo !== 'maximo') return;
+    if (modo !== 'preservar' && modo !== 'maximo' && modo !== 'trocar') return;
     this._modoOtimizacao = modo;
     try { localStorage.setItem('smartroom_modo_otimizacao', modo); } catch {}
     this._rerender();
@@ -339,6 +341,7 @@ const UI_RoomPlanner = {
     const modo = this._carregarModo();
     const opcoes = [
       { id: 'maximo', rotulo: '🚀 Máximo poder', dica: 'Reorganiza a sala inteira em busca do maior poder possível, movendo até miners que já estão instaladas.  Gera mais trabalho pra executar no jogo.' },
+      { id: 'trocar', rotulo: '🔁 Trocar as mais fracas', dica: 'Troca miners da sala por outras melhores do inventário, sem mudar as outras de lugar.  Rende mais que o Preservar, com bem menos trabalho que o Máximo poder.' },
       { id: 'preservar', rotulo: '📌 Preservar sala', dica: 'Miner já instalada não sai do lugar: o inventário só entra nas vagas livres.  Bem menos trabalho pra executar, mas não alcança o poder máximo.' },
     ];
 
@@ -1419,10 +1422,19 @@ const UI_RoomPlanner = {
 
     // 2) Confere trocas com o cálculo exato, partindo do melhor plano E da sala atual.  Empate
     //    fica com a sala atual, então o resultado nunca é pior que ela.
-    const maiorPlano = planos.reduce((a, b) => b.poderEstimado > a.poderEstimado ? b : a);
-    const refinadoPlano = this._refinarPorTrocas(maiorPlano, racks, userData);
-    const refinadoAtual = this._refinarPorTrocas(salaAtual, racks, userData);
-    let melhor = refinadoPlano.poderEstimado > refinadoAtual.poderEstimado * (1 + 1e-6) ? refinadoPlano : refinadoAtual;
+    //    No 'maximo' a busca também muda miners instaladas de rack; no 'trocar' só vale a
+    //    sala atual com trocas pelo inventário, sem reorganização.
+    const modo = this._carregarModo();
+    let melhor;
+    if (modo === 'trocar') {
+      melhor = this._refinarPorTrocas(salaAtual, racks, userData, { mover: false });
+    } else {
+      const mover = modo === 'maximo';
+      const maiorPlano = planos.reduce((a, b) => b.poderEstimado > a.poderEstimado ? b : a);
+      const refinadoPlano = this._refinarPorTrocas(maiorPlano, racks, userData, { mover });
+      const refinadoAtual = this._refinarPorTrocas(salaAtual, racks, userData, { mover });
+      melhor = refinadoPlano.poderEstimado > refinadoAtual.poderEstimado * (1 + 1e-6) ? refinadoPlano : refinadoAtual;
+    }
     melhor.limiteInfo = salaAtual.limiteInfo;
 
     // 3) Passou do teto: aí sim monta com corte, e a sala atual só perde se couber algo melhor.
@@ -1467,7 +1479,10 @@ const UI_RoomPlanner = {
   // sobrar troca que ajude.  Peça de set também é testada em grupo (desmontar ou completar uma
   // faixa), porque uma a uma a troca parece ruim: a primeira já perde a faixa inteira.
   // No modo 'preservar', miner instalada nunca sai.
-  _refinarPorTrocas: function(plano, racks, userData) {
+  // Com `opcoes.mover`, também leva miner instalada para rack de bônus maior (vaga livre ou
+  // troca de lugar com outra), que é o ganho de reorganizar a sala.
+  _refinarPorTrocas: function(plano, racks, userData, opcoes) {
+    const mover = !!(opcoes && opcoes.mover);
     const preservar = this._preservandoInstaladas();
     const cel = m => m.cells || 2;
     const chave = m => m.name.toLowerCase() + '|' + (m.level || '').toLowerCase();
@@ -1545,9 +1560,37 @@ const UI_RoomPlanner = {
         if (!podeSair(m) || (o.rackId && m._rackId !== o.rackId) || (o.salaOk && !o.salaOk(m))) return;
         if (capacidade[m._rackId] != null) avaliar(m._rackId, j);
       });
+      // Mudar de rack só mexe no bônus de rack (base e coleção não mudam).  Racks de set ficam
+      // de fora: ali a troca de lugar também mexe no set, e isso é com os movimentos em grupo.
+      if (mover && !o.rackId && !o.soLivre && !o.bancoOk) {
+        const movel = sl.map((m, j) => ({ m, j })).filter(({ m }) => !racksDeSet.has(m._rackId) && !m._peca && capacidade[m._rackId] != null);
+        movel.forEach(({ m, j }) => {
+          const fm = fator[m._rackId] || 0;
+          racks.forEach(r => {
+            if (racksDeSet.has(r._id) || livre[r._id] < cel(m)) return;
+            const ganho = m.power * ((fator[r._id] || 0) - fm);
+            if (!melhor || ganho > melhor.ganho) melhor = { ganho, tipo: 'mover', idx: j, rid: r._id };
+          });
+        });
+        for (let a = 0; a < movel.length; a++) {
+          for (let b = a + 1; b < movel.length; b++) {
+            const x = movel[a].m, y = movel[b].m;
+            if (cel(x) !== cel(y) || x._rackId === y._rackId) continue;
+            const ganho = (x.power - y.power) * ((fator[y._rackId] || 0) - (fator[x._rackId] || 0));
+            if (!melhor || ganho > melhor.ganho) melhor = { ganho, tipo: 'permutar', idx: movel[a].j, idx2: movel[b].j };
+          }
+        }
+      }
       return melhor;
     };
     const aplicar = (sl, bc, mv) => {
+      if (mv.tipo === 'mover') { sl[mv.idx] = paraSala(sl[mv.idx], mv.rid); return; }
+      if (mv.tipo === 'permutar') {
+        const x = sl[mv.idx], y = sl[mv.idx2];
+        sl[mv.idx] = paraSala(x, y._rackId, y);
+        sl[mv.idx2] = paraSala(y, x._rackId, x);
+        return;
+      }
       const entra = bc.splice(mv.idxEntra, 1)[0];
       if (mv.idxSai == null) { sl.push(paraSala(entra, mv.rid)); return; }
       const sai = sl[mv.idxSai];
