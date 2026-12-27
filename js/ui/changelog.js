@@ -4,6 +4,10 @@
 const UI_Changelog = {
   updates: [
     {
+      date: '27 Dez 2026', time: '17:38', tag: 'improved', label: 'MELHORIA',
+      html: `<strong>Catálogo de miners atualizado:</strong> 9.766 → 9.772 (6 novas, nenhuma removida).  Uma família de merge completa, com os 6 tiers do Common ao Unreal: <strong>Keep the Change</strong>.  Nenhuma receita de craft mudou nas existentes.`
+    },
+    {
       date: '24 Dez 2026', time: '14:06', tag: 'improved', label: 'MELHORIA',
       html: `<strong>Catálogo de miners atualizado:</strong> 9.748 → 9.766 (18 novas, nenhuma removida).  Três famílias de merge completas, com os 6 tiers do Common ao Unreal: <strong>Blacklist</strong>, <strong>Coal Blooded</strong> e <strong>Elf Made</strong>.  Nenhuma receita de craft mudou nas existentes.`
     },
