@@ -4,6 +4,13 @@
 const UI_Changelog = {
   updates: [
     {
+      date: '28 Dez 2026', time: '14:05', tag: 'improved', label: 'MELHORIA',
+      html: `<strong>Catálogo de miners atualizado:</strong> 9.772 → 9.793 (21 novas, nenhuma removida).  Três famílias de merge completas, com os 6 tiers do Common ao Unreal: <strong>Eggnog Demon</strong>, <strong>Glitch in the Matrix</strong> e <strong>ShELF</strong>.  Nenhuma receita de craft mudou nas existentes.
+      <ul class="guia-tl-list">
+        <li><strong>Duas famílias entraram incompletas:</strong> <strong>Everything</strong> veio com a base e o tier Uncommon, e <strong>Everywhere</strong> veio só com a base.  Os tiers que faltam ainda não existem no jogo.</li>
+      </ul>`
+    },
+    {
       date: '27 Dez 2026', time: '17:38', tag: 'improved', label: 'MELHORIA',
       html: `<strong>Catálogo de miners atualizado:</strong> 9.766 → 9.772 (6 novas, nenhuma removida).  Uma família de merge completa, com os 6 tiers do Common ao Unreal: <strong>Keep the Change</strong>.  Nenhuma receita de craft mudou nas existentes.`
     },
